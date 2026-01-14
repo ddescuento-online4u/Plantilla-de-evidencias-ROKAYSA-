@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROKAYSA Dashboard</title>
+    <style>
+        :root {
+            --red: #e60000;
+            --white: #ffffff;
+            --black: #121212;
+            --gray: #1e1e1e;
+        }
+        body { 
+            font-family: 'Helvetica Neue', Arial, sans-serif; 
+            background: var(--black); 
+            color: var(--white); 
+            margin: 0; padding: 20px;
+            display: flex; justify-content: center;
+        }
+        .app-container {
+            width: 100%; max-width: 420px;
+            background: var(--gray);
+            border-radius: 12px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            border-top: 5px solid var(--red);
+        }
+        .header { text-align: center; margin-bottom: 30px; }
+        .truck-logo { font-size: 40px; margin-bottom: 10px; display: block; }
+        h2 { margin: 0; letter-spacing: 2px; font-weight: 800; color: var(--white); }
+        .subtitle { font-size: 10px; color: var(--red); font-weight: bold; letter-spacing: 3px; }
+
+        .input-box { margin-bottom: 18px; }
+        label { display: block; font-size: 10px; color: #888; margin-bottom: 5px; font-weight: bold; text-transform: uppercase; }
+        input, textarea { 
+            width: 100%; padding: 12px; background: #000; border: 1px solid #333; 
+            border-radius: 6px; color: white; font-size: 14px; box-sizing: border-box;
+        }
+        input:focus { border-color: var(--red); outline: none; }
+        
+        .btn-upload {
+            background: #252525; border: 1px solid #444; color: var(--white);
+            padding: 15px; width: 100%; border-radius: 8px; cursor: pointer;
+            font-weight: bold; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-upload:hover { background: #333; border-color: var(--red); }
+
+        .preview-area { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .thumb { width: 70px; height: 70px; border-radius: 4px; object-fit: cover; border: 1px solid var(--red); }
+
+        .btn-send {
+            background: var(--red); color: white; border: none; padding: 18px; 
+            width: 100%; border-radius: 8px; font-size: 16px; font-weight: 800; 
+            cursor: pointer; margin-top: 25px; box-shadow: 0 5px 15px rgba(230,0,0,0.3);
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <span class="truck-logo">🚛</span>
+        <h2>ROKAYSA</h2>
+        <span class="subtitle">SISTEMA DE EVIDENCIA</span>
+    </div>
+
+    <div class="input-box">
+        <label>📍 Ruta (Travel ID)</label>
+        <input type="text" id="ruta" placeholder="ID de Viaje">
+    </div>
+
+    <div class="input-box">
+        <label>👤 Driver</label>
+        <input type="text" id="driver" placeholder="Nombre Conductor">
+    </div>
+
+    <div class="input-box">
+        <label>🚘 Placas</label>
+        <input type="text" id="placas" placeholder="Número de Placa">
+    </div>
+
+    <div class="input-box">
+        <label>🚩 Parada</label>
+        <input type="text" id="parada" placeholder="Destino / Punto">
+    </div>
+
+    <div class="input-box">
+        <label>🗒️ Reporte</label>
+        <textarea id="reporte" rows="3" placeholder="Sustento de la evidencia..."></textarea>
+    </div>
+
+    <button class="btn-upload" onclick="document.getElementById('fileInput').click()">
+        ➕ ADJUNTAR IMÁGENES
+    </button>
+    <input type="file" id="fileInput" multiple accept="image/*" style="display:none" onchange="preview()">
+
+    <div class="preview-area" id="previewArea"></div>
+
+    <button class="btn-send" onclick="sendToWhatsApp()">
+        ENVIAR A WHATSAPP
+    </button>
+</div>
+
+<script>
+    function preview() {
+        const area = document.getElementById('previewArea');
+        const files = document.getElementById('fileInput').files;
+        area.innerHTML = "";
+        for (let file of files) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.className = 'thumb';
+                area.appendChild(img);
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function sendToWhatsApp() {
+        const d = {
+            ruta: document.getElementById('ruta').value,
+            driver: document.getElementById('driver').value,
+            placas: document.getElementById('placas').value,
+            parada: document.getElementById('parada').value,
+            reporte: document.getElementById('reporte').value,
+            fotos: document.getElementById('fileInput').files.length
+        };
+
+        const template = 
+`⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+🚛 *SISTEMA ROKAYSA*
+🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥
+
+*Transportadora:* Comercializadora ROKAYSA
+📍 *Ruta:* ${d.ruta}
+👤 *Driver:* ${d.driver}
+🚘 *Placas:* ${d.placas}
+🚩 *Parada:* ${d.parada}
+
+📝 *REPORTE:*
+"${d.reporte}"
+
+📸 *EVIDENCIA:* ${d.fotos} fotos seleccionadas.
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+🌐 *LOGÍSTICA DIGITAL*`;
+
+        window.open(`https://wa.me/?text=${encodeURIComponent(template)}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
